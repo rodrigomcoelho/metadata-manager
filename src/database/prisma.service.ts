@@ -1,15 +1,23 @@
-import { INestApplication, Injectable, OnModuleInit } from "@nestjs/common";
+import { Injectable, OnModuleInit } from "@nestjs/common";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@prisma/client";
+import { existsSync } from "node:fs";
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit {
-  async onModuleInit() {
-    await this.$connect();
+  constructor() {
+    // Prisma 7 no longer reads .env by itself
+    if (existsSync(".env")) process.loadEnvFile();
+    super({
+      adapter: new PrismaBetterSqlite3(
+        { url: process.env.DATABASE_URL },
+        // keeps DateTime columns written by Prisma 4 readable
+        { timestampFormat: "unixepoch-ms" },
+      ),
+    });
   }
 
-  async enableShutdownHooks(app: INestApplication) {
-    this.$on("beforeExit", async () => {
-      await app.close();
-    });
+  async onModuleInit() {
+    await this.$connect();
   }
 }
