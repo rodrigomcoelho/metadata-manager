@@ -15,10 +15,12 @@ describe("AppController (e2e)", () => {
     await app.init();
   });
 
-  it("/ (GET)", () => {
-    return request(app.getHttpServer())
-      .get("/")
-      .expect(200)
-      .expect("Hello World!");
+  afterEach(async () => {
+    await app.close();
+  });
+
+  // needs a migrated database: npx prisma migrate deploy
+  it("/groups (GET)", () => {
+    return request(app.getHttpServer()).get("/groups").expect(200);
   });
 });
