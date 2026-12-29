@@ -6,9 +6,7 @@ import { UpdateContractFieldsDto } from "../../dto/update-contract-fields.dto";
 import { ContractFieldsEntity } from "../../entities/contract-fields.entity";
 
 @Injectable()
-export class PrismaContractFieldsRepository
-  implements ContractFieldsRepository
-{
+export class PrismaContractFieldsRepository implements ContractFieldsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(
